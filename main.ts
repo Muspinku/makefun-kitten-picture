@@ -47,6 +47,24 @@ if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
     `Entry image is ${width}x${height}, over the ${MAX_DIMENSION}x${MAX_DIMENSION} cap`,
   );
 }
+// Parent revision (thinking_revised fix + robustness): the cap check
+// alone would let a tiny thumbnail through, and the judge compares
+// pictures side by side - a thumbnail would lose on sight. Require a
+// real picture (at least 256 px per side) in full colour (8-bit
+// truecolour, colour type 2, or truecolour with alpha, type 6).
+const MIN_DIMENSION = 256;
+if (width < MIN_DIMENSION || height < MIN_DIMENSION) {
+  throw new Error(
+    `Entry image is ${width}x${height}, below the ${MIN_DIMENSION}x${MIN_DIMENSION} minimum`,
+  );
+}
+const bitDepth = sourceBytes[24];
+const colorType = sourceBytes[25];
+if (bitDepth !== 8 || (colorType !== 2 && colorType !== 6)) {
+  throw new Error(
+    `Entry image must be 8-bit truecolour (colour type 2 or 6), got bit depth ${bitDepth}, colour type ${colorType}`,
+  );
+}
 if (sourceBytes.length > MAX_BYTES) {
   throw new Error(
     `Entry image is ${sourceBytes.length} bytes, over the ${MAX_BYTES} byte cap`,
